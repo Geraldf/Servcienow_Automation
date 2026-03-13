@@ -1,0 +1,18 @@
+{
+  "name": "servicenow-playwright",
+  "version": "1.0.0",
+  "description": "Playwright automation for ServiceNow record updates",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "run:update": "ts-node src/update-record.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.42.0",
+    "@types/node": "^20.0.0",
+    "dotenv": "^16.4.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.4.0"
+  }
+}

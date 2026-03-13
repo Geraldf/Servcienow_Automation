@@ -1,0 +1,10 @@
+[
+  {
+    "table": "incident",
+    "recordNumber": "INC0001234",
+    "fields": [
+      { "fieldName": "short_description", "value": "Updated via Playwright automation" },
+      { "fieldName": "work_notes", "value": "Automated update applied on 2026-03-12" }
+    ]
+  }
+]
