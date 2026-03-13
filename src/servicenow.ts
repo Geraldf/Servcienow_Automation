@@ -23,7 +23,7 @@ export class ServiceNowPage {
   /**
    * Navigate to a record by record number (e.g. INC0001234) or sys_id.
    */
-  async navigateToRecord(task: RecordUpdateTask): Promise<void> {
+  async navigateToRecord(config: ServiceNowConfig,task: RecordUpdateTask): Promise<void> {
     const { table, recordNumber, sysId } = task;
 
     if (!recordNumber && !sysId) {
@@ -34,12 +34,15 @@ export class ServiceNowPage {
       await this.page.goto(`/${table}.do?sys_id=${sysId}`);
     } else {
       // Use the list view to find by number field
-      await this.page.goto(`/${table}_list.do?sysparm_query=number=${recordNumber}`);
+      const u = `${config.instanceUrl}/${table}_list.do?sysparm_query=number=${recordNumber}`;
+      await this.page.goto(u);
 
       // Click the first result to open the record
       const firstRow = this.page.locator('table.list_table tbody tr').first();
       await firstRow.waitFor({ timeout: 15_000 });
-      await firstRow.click();
+      const rowlink = firstRow.locator('a.linked.formlink').first();
+      await expect(rowlink).toBeVisible({ timeout: 5000 });
+      await rowlink.click();
     }
 
     // Wait for the form to be visible
@@ -47,7 +50,7 @@ export class ServiceNowPage {
       timeout: 20_000,
     });
 
-    console.log(`✓ Navigated to ${table} record: ${recordNumber ?? sysId}`);
+    console.log(`✓ Navigated to ${table} record: ${recordNumber ?? sysId} (URL: ${this.page.url()})`);
   }
 
   /**
@@ -55,35 +58,46 @@ export class ServiceNowPage {
    * Handles text inputs, textareas, and select dropdowns.
    */
   async updateField(fieldName: string, value: string): Promise<void> {
-    // ServiceNow field IDs follow the pattern: <table>_<fieldname> or just the fieldname
-    // Try common selectors
-    const selectors = [
-      `#${fieldName}`,
-      `[name="${fieldName}"]`,
-      `[data-fieldname="${fieldName}"] input`,
-      `[data-fieldname="${fieldName}"] textarea`,
-      `[data-fieldname="${fieldName}"] select`,
-    ];
+    try {
+      // ServiceNow field IDs follow the pattern: <table>_<fieldname> or just the fieldname
+      // Try common selectors
+      const selectors = [
+        `[id*="${fieldName}"]`,
+        `[name="${fieldName}"]`,
+        `[name*="${fieldName}"]`,
+        `[data-ref="${fieldName}"]`,
+        `[data-ref*="${fieldName}"]`,
+        `[data-fieldname="${fieldName}"] input`,
+        `[data-fieldname="${fieldName}"] textarea`,
+        `[data-fieldname="${fieldName}"] select`,
+        `input[name*="${fieldName}"]`,
+        `textarea[name*="${fieldName}"]`,
+        `select[name*="${fieldName}"]`,
+      ];
 
-    let found = false;
-    for (const selector of selectors) {
-      const el = this.page.locator(selector).first();
-      if (await el.isVisible().catch(() => false)) {
-        const tagName = await el.evaluate((e) => e.tagName.toLowerCase());
+      let found = false;
+      for (const selector of selectors) {
+        const el = this.page.locator(selector).first();
+        if (await el.isVisible().catch(() => false)) {
+          const tagName = await el.evaluate((e) => e.tagName.toLowerCase());
 
-        if (tagName === 'select') {
-          await el.selectOption({ label: value });
-        } else {
-          await el.fill(value);
+          if (tagName === 'select') {
+            await el.selectOption({ label: value });
+          } else {
+            await el.fill(value);
+          }
+          found = true;
+          console.log(`  ✓ Set field "${fieldName}" = "${value}"`);
+          break;
         }
-        found = true;
-        console.log(`  ✓ Set field "${fieldName}" = "${value}"`);
-        break;
       }
-    }
 
-    if (!found) {
-      throw new Error(`Field "${fieldName}" not found on the form`);
+      if (!found) {
+        throw new Error(`Field "${fieldName}" not found on the form`);
+      }
+    } catch (error) {
+      console.error(`✖ Error updating field "${fieldName}":`, error);
+      throw error;
     }
   }
 
@@ -115,11 +129,11 @@ export class ServiceNowPage {
   /**
    * Perform a full update: navigate to the record, apply all field changes, and save.
    */
-  async updateRecord(task: RecordUpdateTask): Promise<void> {
+  async updateRecord(config: ServiceNowConfig, task: RecordUpdateTask): Promise<void> {
     const label = task.recordNumber ?? task.sysId ?? 'unknown';
     console.log(`\n→ Updating ${task.table} record: ${label}`);
 
-    await this.navigateToRecord(task);
+    await this.navigateToRecord(config, task);
 
     for (const { fieldName, value } of task.fields) {
       await this.updateField(fieldName, value);

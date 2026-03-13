@@ -34,7 +34,7 @@ async function main(): Promise<void> {
   const tasks: RecordUpdateTask[] = JSON.parse(fs.readFileSync(tasksFile, 'utf-8'));
   console.log(`Loaded ${tasks.length} task(s) from ${tasksFile}`);
 
-  const browser = await chromium.launch({ headless: false });
+  const browser = await chromium.launch({ headless: false, channel: 'msedge' });
   const context = await browser.newContext();
   const page = await context.newPage();
   const sn = new ServiceNowPage(page);
@@ -43,7 +43,7 @@ async function main(): Promise<void> {
     await sn.login(config);
 
     for (const task of tasks) {
-      await sn.updateRecord(task);
+      await sn.updateRecord(config,task);
     }
 
     console.log('All tasks completed successfully.');

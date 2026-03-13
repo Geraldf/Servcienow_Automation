@@ -8,6 +8,9 @@
     "test:ui": "playwright test --ui",
     "run:update": "ts-node src/update-record.ts"
   },
+  "dependencies": {
+    "playwright": "^1.42.0"
+  },
   "devDependencies": {
     "@playwright/test": "^1.42.0",
     "@types/node": "^20.0.0",
