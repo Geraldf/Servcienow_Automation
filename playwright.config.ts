@@ -13,11 +13,15 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     video: 'off',
+   
+   
+ 
   },
   projects: [
     {
       name: 'edge',
-      use: { ...devices['Desktop Edge'] },
+      use: { 
+        ...devices['Desktop Edge'],channel: 'msedge', },
     },
   ],
 });

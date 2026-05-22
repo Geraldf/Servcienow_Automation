@@ -49,6 +49,37 @@
             "args": ["${workspaceFolder}/src/update-record.ts"],
             "console": "integratedTerminal",
             "internalConsoleOptions": "neverOpen"
+        },
+        {
+            "name": "Debug MobileModels Script",
+            "type": "node",
+            "request": "launch",
+            "runtimeExecutable": "cmd",
+            "runtimeArgs": ["/c", "${workspaceFolder}/node_modules/.bin/ts-node.CMD"],
+            "args": ["${workspaceFolder}/src/MobileModels.ts"],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen"
+        }
+        ,
+         {
+            "name": "Debug SIMCard Script",
+            "type": "node",
+            "request": "launch",
+            "runtimeExecutable": "cmd",
+            "runtimeArgs": ["/c", "${workspaceFolder}/node_modules/.bin/ts-node.CMD"],
+            "args": ["${workspaceFolder}/src/SimPinPukCheck.ts"],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen"
+        },
+         {
+            "name": "Debug Test Script",
+            "type": "node",
+            "request": "launch",
+            "runtimeExecutable": "cmd",
+            "runtimeArgs": ["/c", "${workspaceFolder}/node_modules/.bin/ts-node.CMD"],
+            "args": ["${workspaceFolder}/src/test.ts"],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen"
         }
     ]
 }
